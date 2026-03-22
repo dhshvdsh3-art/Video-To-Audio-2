@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { spawn } from "child_process";
-import { GetVideoInfoBody, GetVideoInfoResponse, ConvertToMp3Body } from "@workspace/api-zod";
+import { GetVideoInfoBody, GetVideoInfoResponse } from "@workspace/api-zod";
 
 const router: IRouter = Router();
 
@@ -33,17 +33,10 @@ router.post("/convert/info", async (req, res): Promise<void> => {
   try {
     const info = await new Promise<{ title: string; duration: number; thumbnail?: string; uploader?: string }>(
       (resolve, reject) => {
-        const ytdlp = spawn(YTDLP_PATH, [
-          "--dump-json",
-          "--no-playlist",
-          url,
-        ]);
-
+        const ytdlp = spawn(YTDLP_PATH, ["--dump-json", "--no-playlist", url]);
         let stdout = "";
 
-        ytdlp.stdout.on("data", (data) => {
-          stdout += data.toString();
-        });
+        ytdlp.stdout.on("data", (data) => { stdout += data.toString(); });
 
         ytdlp.on("close", (code) => {
           if (code !== 0) {
@@ -63,9 +56,7 @@ router.post("/convert/info", async (req, res): Promise<void> => {
           }
         });
 
-        ytdlp.on("error", (err) => {
-          reject(new Error("Conversion tool not available."));
-        });
+        ytdlp.on("error", () => reject(new Error("Conversion tool not available.")));
       }
     );
 
@@ -77,14 +68,14 @@ router.post("/convert/info", async (req, res): Promise<void> => {
   }
 });
 
-router.post("/convert/download", async (req, res): Promise<void> => {
-  const parsed = ConvertToMp3Body.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: "Invalid request body" });
+// GET so the browser can stream the file directly — no blob buffering needed
+router.get("/convert/download", async (req, res): Promise<void> => {
+  const url = Array.isArray(req.query.url) ? req.query.url[0] : req.query.url as string;
+
+  if (!url) {
+    res.status(400).json({ error: "Missing url query parameter" });
     return;
   }
-
-  const { url } = parsed.data;
 
   if (!isValidYouTubeUrl(url)) {
     res.status(400).json({ error: "Invalid YouTube URL." });
@@ -92,27 +83,9 @@ router.post("/convert/download", async (req, res): Promise<void> => {
   }
 
   try {
-    // First get the title
-    const safeTitle = await new Promise<string>((resolve) => {
-      const ytdlp = spawn(YTDLP_PATH, ["--dump-json", "--no-playlist", url]);
-      let stdout = "";
-      ytdlp.stdout.on("data", (d) => (stdout += d.toString()));
-      ytdlp.on("close", () => {
-        try {
-          const json = JSON.parse(stdout);
-          const title = (json.title || "audio").replace(/[^\w\s\-]/g, "").trim().slice(0, 100);
-          resolve(title || "audio");
-        } catch {
-          resolve("audio");
-        }
-      });
-      ytdlp.on("error", () => resolve("audio"));
-    });
-
     res.setHeader("Content-Type", "audio/mpeg");
-    res.setHeader("Content-Disposition", `attachment; filename="${safeTitle}.mp3"`);
+    res.setHeader("Content-Disposition", `attachment; filename="audio.mp3"`);
 
-    // Stream audio from YouTube
     const ytdlp = spawn(YTDLP_PATH, [
       "--no-playlist",
       "-f", "bestaudio",
@@ -120,7 +93,6 @@ router.post("/convert/download", async (req, res): Promise<void> => {
       url,
     ]);
 
-    // Convert to MP3 with ffmpeg
     const ffmpeg = spawn("ffmpeg", [
       "-i", "pipe:0",
       "-acodec", "libmp3lame",
@@ -134,35 +106,25 @@ router.post("/convert/download", async (req, res): Promise<void> => {
 
     ytdlp.on("error", (err) => {
       req.log.error({ err }, "yt-dlp spawn error");
-      if (!res.headersSent) {
-        res.status(500).json({ error: "Failed to start download." });
-      }
+      if (!res.headersSent) res.status(500).json({ error: "Failed to start download." });
     });
 
     ffmpeg.on("error", (err) => {
       req.log.error({ err }, "ffmpeg spawn error");
-      if (!res.headersSent) {
-        res.status(500).json({ error: "Audio conversion failed." });
-      }
-    });
-
-    ffmpeg.on("close", (code) => {
-      if (code !== 0) {
-        req.log.warn({ code }, "ffmpeg exited with non-zero code");
-      }
+      if (!res.headersSent) res.status(500).json({ error: "Audio conversion failed." });
     });
 
     ytdlp.on("close", (code) => {
-      if (code !== 0) {
-        req.log.warn({ code }, "yt-dlp exited with non-zero code");
-      }
+      if (code !== 0) req.log.warn({ code }, "yt-dlp exited with non-zero code");
+    });
+
+    ffmpeg.on("close", (code) => {
+      if (code !== 0) req.log.warn({ code }, "ffmpeg exited with non-zero code");
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : "An unexpected error occurred";
     req.log.error({ err }, "Download failed");
-    if (!res.headersSent) {
-      res.status(500).json({ error: message });
-    }
+    if (!res.headersSent) res.status(500).json({ error: message });
   }
 });
 

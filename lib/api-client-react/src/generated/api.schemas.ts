@@ -9,7 +9,7 @@ export interface HealthStatus {
   status: string;
 }
 
-export interface ConvertRequest {
+export interface ConvertInfoRequest {
   /** YouTube video URL */
   url: string;
 }
@@ -26,3 +26,10 @@ export interface VideoInfo {
 export interface ErrorResponse {
   error: string;
 }
+
+export type ConvertToMp3Params = {
+  /**
+   * YouTube video URL
+   */
+  url: string;
+};

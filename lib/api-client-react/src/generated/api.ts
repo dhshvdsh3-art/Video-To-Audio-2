@@ -17,7 +17,8 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
-  ConvertRequest,
+  ConvertInfoRequest,
+  ConvertToMp3Params,
   ErrorResponse,
   HealthStatus,
   VideoInfo,
@@ -117,14 +118,14 @@ export const getGetVideoInfoUrl = () => {
 };
 
 export const getVideoInfo = async (
-  convertRequest: ConvertRequest,
+  convertInfoRequest: ConvertInfoRequest,
   options?: RequestInit,
 ): Promise<VideoInfo> => {
   return customFetch<VideoInfo>(getGetVideoInfoUrl(), {
     ...options,
     method: "POST",
     headers: { "Content-Type": "application/json", ...options?.headers },
-    body: JSON.stringify(convertRequest),
+    body: JSON.stringify(convertInfoRequest),
   });
 };
 
@@ -135,14 +136,14 @@ export const getGetVideoInfoMutationOptions = <
   mutation?: UseMutationOptions<
     Awaited<ReturnType<typeof getVideoInfo>>,
     TError,
-    { data: BodyType<ConvertRequest> },
+    { data: BodyType<ConvertInfoRequest> },
     TContext
   >;
   request?: SecondParameter<typeof customFetch>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof getVideoInfo>>,
   TError,
-  { data: BodyType<ConvertRequest> },
+  { data: BodyType<ConvertInfoRequest> },
   TContext
 > => {
   const mutationKey = ["getVideoInfo"];
@@ -156,7 +157,7 @@ export const getGetVideoInfoMutationOptions = <
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof getVideoInfo>>,
-    { data: BodyType<ConvertRequest> }
+    { data: BodyType<ConvertInfoRequest> }
   > = (props) => {
     const { data } = props ?? {};
 
@@ -169,7 +170,7 @@ export const getGetVideoInfoMutationOptions = <
 export type GetVideoInfoMutationResult = NonNullable<
   Awaited<ReturnType<typeof getVideoInfo>>
 >;
-export type GetVideoInfoMutationBody = BodyType<ConvertRequest>;
+export type GetVideoInfoMutationBody = BodyType<ConvertInfoRequest>;
 export type GetVideoInfoMutationError = ErrorType<ErrorResponse>;
 
 /**
@@ -182,102 +183,110 @@ export const useGetVideoInfo = <
   mutation?: UseMutationOptions<
     Awaited<ReturnType<typeof getVideoInfo>>,
     TError,
-    { data: BodyType<ConvertRequest> },
+    { data: BodyType<ConvertInfoRequest> },
     TContext
   >;
   request?: SecondParameter<typeof customFetch>;
 }): UseMutationResult<
   Awaited<ReturnType<typeof getVideoInfo>>,
   TError,
-  { data: BodyType<ConvertRequest> },
+  { data: BodyType<ConvertInfoRequest> },
   TContext
 > => {
   return useMutation(getGetVideoInfoMutationOptions(options));
 };
 
 /**
- * Converts a YouTube video to MP3 and streams the file
+ * Converts a YouTube video to MP3 and streams the file directly
  * @summary Convert and download YouTube video as MP3
  */
-export const getConvertToMp3Url = () => {
-  return `/api/convert/download`;
+export const getConvertToMp3Url = (params: ConvertToMp3Params) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/convert/download?${stringifiedParams}`
+    : `/api/convert/download`;
 };
 
 export const convertToMp3 = async (
-  convertRequest: ConvertRequest,
+  params: ConvertToMp3Params,
   options?: RequestInit,
 ): Promise<Blob> => {
-  return customFetch<Blob>(getConvertToMp3Url(), {
+  return customFetch<Blob>(getConvertToMp3Url(params), {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...options?.headers },
-    body: JSON.stringify(convertRequest),
+    method: "GET",
   });
 };
 
-export const getConvertToMp3MutationOptions = <
-  TError = ErrorType<ErrorResponse>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof convertToMp3>>,
-    TError,
-    { data: BodyType<ConvertRequest> },
-    TContext
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof convertToMp3>>,
-  TError,
-  { data: BodyType<ConvertRequest> },
-  TContext
-> => {
-  const mutationKey = ["convertToMp3"];
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      "mutationKey" in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof convertToMp3>>,
-    { data: BodyType<ConvertRequest> }
-  > = (props) => {
-    const { data } = props ?? {};
-
-    return convertToMp3(data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
+export const getConvertToMp3QueryKey = (params?: ConvertToMp3Params) => {
+  return [`/api/convert/download`, ...(params ? [params] : [])] as const;
 };
 
-export type ConvertToMp3MutationResult = NonNullable<
+export const getConvertToMp3QueryOptions = <
+  TData = Awaited<ReturnType<typeof convertToMp3>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  params: ConvertToMp3Params,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof convertToMp3>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getConvertToMp3QueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof convertToMp3>>> = ({
+    signal,
+  }) => convertToMp3(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof convertToMp3>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ConvertToMp3QueryResult = NonNullable<
   Awaited<ReturnType<typeof convertToMp3>>
 >;
-export type ConvertToMp3MutationBody = BodyType<ConvertRequest>;
-export type ConvertToMp3MutationError = ErrorType<ErrorResponse>;
+export type ConvertToMp3QueryError = ErrorType<ErrorResponse>;
 
 /**
  * @summary Convert and download YouTube video as MP3
  */
-export const useConvertToMp3 = <
+
+export function useConvertToMp3<
+  TData = Awaited<ReturnType<typeof convertToMp3>>,
   TError = ErrorType<ErrorResponse>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof convertToMp3>>,
-    TError,
-    { data: BodyType<ConvertRequest> },
-    TContext
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseMutationResult<
-  Awaited<ReturnType<typeof convertToMp3>>,
-  TError,
-  { data: BodyType<ConvertRequest> },
-  TContext
-> => {
-  return useMutation(getConvertToMp3MutationOptions(options));
-};
+>(
+  params: ConvertToMp3Params,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof convertToMp3>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getConvertToMp3QueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}

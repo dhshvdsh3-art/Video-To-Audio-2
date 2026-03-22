@@ -6,7 +6,9 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export interface ConvertRequest {
-  /** YouTube video URL */
+export type ConvertToMp3Params = {
+  /**
+   * YouTube video URL
+   */
   url: string;
-}
+};

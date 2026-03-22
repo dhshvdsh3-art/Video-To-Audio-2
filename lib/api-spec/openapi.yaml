@@ -36,7 +36,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ConvertRequest"
+              $ref: "#/components/schemas/ConvertInfoRequest"
       responses:
         "200":
           description: Video info
@@ -51,17 +51,18 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
   /convert/download:
-    post:
+    get:
       operationId: convertToMp3
       tags: [converter]
       summary: Convert and download YouTube video as MP3
-      description: Converts a YouTube video to MP3 and streams the file
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ConvertRequest"
+      description: Converts a YouTube video to MP3 and streams the file directly
+      parameters:
+        - name: url
+          in: query
+          required: true
+          schema:
+            type: string
+          description: YouTube video URL
       responses:
         "200":
           description: MP3 file stream
@@ -85,7 +86,7 @@ components:
           type: string
       required:
         - status
-    ConvertRequest:
+    ConvertInfoRequest:
       type: object
       properties:
         url:

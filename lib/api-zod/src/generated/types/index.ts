@@ -6,7 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export * from "./convertRequest";
+export * from "./convertInfoRequest";
+export * from "./convertToMp3Params";
 export * from "./errorResponse";
 export * from "./healthStatus";
 export * from "./videoInfo";

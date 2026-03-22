@@ -31,9 +31,9 @@ export const GetVideoInfoResponse = zod.object({
 });
 
 /**
- * Converts a YouTube video to MP3 and streams the file
+ * Converts a YouTube video to MP3 and streams the file directly
  * @summary Convert and download YouTube video as MP3
  */
-export const ConvertToMp3Body = zod.object({
-  url: zod.string().describe("YouTube video URL"),
+export const ConvertToMp3QueryParams = zod.object({
+  url: zod.coerce.string().describe("YouTube video URL"),
 });
