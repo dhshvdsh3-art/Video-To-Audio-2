@@ -1,17 +1,12 @@
 import { Router, type IRouter } from "express";
 import { spawn } from "child_process";
+import ytdl from "@distube/ytdl-core";
 import { GetVideoInfoBody, GetVideoInfoResponse, ConvertToMp3Body } from "@workspace/api-zod";
 
 const router: IRouter = Router();
 
 function isValidYouTubeUrl(url: string): boolean {
-  try {
-    const parsed = new URL(url);
-    const validHosts = ["www.youtube.com", "youtube.com", "youtu.be", "m.youtube.com"];
-    return validHosts.includes(parsed.hostname);
-  } catch {
-    return false;
-  }
+  return ytdl.validateURL(url);
 }
 
 router.post("/convert/info", async (req, res): Promise<void> => {
@@ -29,56 +24,26 @@ router.post("/convert/info", async (req, res): Promise<void> => {
   }
 
   try {
-    const info = await new Promise<{ title: string; duration: number; thumbnail?: string; uploader?: string }>(
-      (resolve, reject) => {
-        const ytdlp = spawn("yt-dlp", [
-          "--dump-json",
-          "--no-playlist",
-          url,
-        ]);
+    const info = await ytdl.getInfo(url);
+    const details = info.videoDetails;
 
-        let stdout = "";
-        let stderr = "";
+    const responseData = {
+      title: details.title,
+      duration: parseInt(details.lengthSeconds, 10),
+      thumbnail: details.thumbnails?.[details.thumbnails.length - 1]?.url,
+      uploader: details.author?.name,
+    };
 
-        ytdlp.stdout.on("data", (data) => {
-          stdout += data.toString();
-        });
-
-        ytdlp.stderr.on("data", (data) => {
-          stderr += data.toString();
-        });
-
-        ytdlp.on("close", (code) => {
-          if (code !== 0) {
-            req.log.error({ stderr, code }, "yt-dlp info failed");
-            reject(new Error("Failed to fetch video info. The video may be private or unavailable."));
-            return;
-          }
-          try {
-            const json = JSON.parse(stdout);
-            resolve({
-              title: json.title || "Unknown Title",
-              duration: json.duration || 0,
-              thumbnail: json.thumbnail,
-              uploader: json.uploader,
-            });
-          } catch {
-            reject(new Error("Failed to parse video info."));
-          }
-        });
-
-        ytdlp.on("error", (err) => {
-          req.log.error({ err }, "yt-dlp spawn error");
-          reject(new Error("Conversion tool not available."));
-        });
-      }
-    );
-
-    res.json(GetVideoInfoResponse.parse(info));
+    res.json(GetVideoInfoResponse.parse(responseData));
   } catch (err) {
-    const message = err instanceof Error ? err.message : "An unexpected error occurred";
+    const message = err instanceof Error ? err.message : "Failed to fetch video info";
     req.log.warn({ err }, "Video info fetch failed");
-    res.status(400).json({ error: message });
+
+    if (message.includes("private") || message.includes("unavailable")) {
+      res.status(400).json({ error: "This video is private or unavailable." });
+    } else {
+      res.status(400).json({ error: "Failed to fetch video info. The video may be unavailable or restricted." });
+    }
   }
 });
 
@@ -97,52 +62,50 @@ router.post("/convert/download", async (req, res): Promise<void> => {
   }
 
   try {
-    const titleInfo = await new Promise<string>((resolve) => {
-      const ytdlp = spawn("yt-dlp", ["--dump-json", "--no-playlist", url]);
-      let stdout = "";
-      ytdlp.stdout.on("data", (d) => (stdout += d.toString()));
-      ytdlp.on("close", () => {
-        try {
-          const json = JSON.parse(stdout);
-          resolve(json.title || "audio");
-        } catch {
-          resolve("audio");
-        }
-      });
-      ytdlp.on("error", () => resolve("audio"));
-    });
-
-    const safeTitle = titleInfo.replace(/[^a-zA-Z0-9\s\-_]/g, "").trim().slice(0, 100) || "audio";
+    const info = await ytdl.getInfo(url);
+    const title = info.videoDetails.title;
+    const safeTitle = title.replace(/[^\w\s\-]/g, "").trim().slice(0, 100) || "audio";
 
     res.setHeader("Content-Type", "audio/mpeg");
     res.setHeader("Content-Disposition", `attachment; filename="${safeTitle}.mp3"`);
 
-    const ytdlp = spawn("yt-dlp", [
-      "--no-playlist",
-      "-f", "bestaudio",
-      "--extract-audio",
-      "--audio-format", "mp3",
-      "--audio-quality", "192K",
-      "-o", "-",
-      url,
-    ]);
-
-    ytdlp.stdout.pipe(res);
-
-    ytdlp.stderr.on("data", (data) => {
-      req.log.debug({ msg: data.toString() }, "yt-dlp download stderr");
+    const audioStream = ytdl(url, {
+      filter: "audioonly",
+      quality: "highestaudio",
     });
 
-    ytdlp.on("error", (err) => {
-      req.log.error({ err }, "yt-dlp download spawn error");
+    const ffmpeg = spawn("ffmpeg", [
+      "-i", "pipe:0",
+      "-acodec", "libmp3lame",
+      "-b:a", "192k",
+      "-f", "mp3",
+      "pipe:1",
+    ]);
+
+    audioStream.pipe(ffmpeg.stdin);
+    ffmpeg.stdout.pipe(res);
+
+    ffmpeg.stderr.on("data", (data) => {
+      req.log.debug({ msg: data.toString() }, "ffmpeg stderr");
+    });
+
+    audioStream.on("error", (err) => {
+      req.log.error({ err }, "ytdl audio stream error");
       if (!res.headersSent) {
-        res.status(500).json({ error: "Conversion tool not available." });
+        res.status(500).json({ error: "Failed to stream audio." });
       }
     });
 
-    ytdlp.on("close", (code) => {
+    ffmpeg.on("error", (err) => {
+      req.log.error({ err }, "ffmpeg spawn error");
+      if (!res.headersSent) {
+        res.status(500).json({ error: "Audio conversion failed." });
+      }
+    });
+
+    ffmpeg.on("close", (code) => {
       if (code !== 0) {
-        req.log.warn({ code }, "yt-dlp download exited with non-zero code");
+        req.log.warn({ code }, "ffmpeg exited with non-zero code");
       }
     });
   } catch (err) {
