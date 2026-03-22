@@ -1,0 +1,14 @@
+packages:
+  "framer-motion": "For page transitions and smooth UI interactions"
+  "lucide-react": "For beautiful crisp icons"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility for merging tailwind classes without style conflicts"
+
+images:
+  - path: "artifacts/yt-mp3/public/images/bg-abstract.png"
+    description: "A dark moody abstract background with subtle deep red light leaks and geometric glassmorphism artifacts, very professional and premium"
+    aspect_ratio: "16:9"
+
+notes:
+  - "The app uses a dark theme by default, matching the 'dark modern professional with red accents' specification."
+  - "API requests for conversion use standard fetch to handle the binary blob streaming correctly for the download."
