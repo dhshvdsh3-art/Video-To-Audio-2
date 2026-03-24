@@ -1,0 +1,139 @@
+Create a simple, fast, and user-friendly web-based tool called “YouTube to WAV Converter” that allows users to search YouTube videos and convert them into high-quality WAV audio files.
+
+🎯 GOAL:
+Help users either paste a YouTube URL OR search for a video directly, then convert it into WAV audio quickly.
+
+🎨 DESIGN:
+- Minimalist UI (black & white theme)
+- Mobile-first responsive design
+- Clean layout with search + input field
+- Fast loading and distraction-free
+- Show results in card/grid format
+
+📥 USER INPUTS:
+1. YouTube URL (manual input)
+2. OR YouTube Search Bar (new feature 🔥)
+3. Audio Quality (dropdown):
+   - Standard (128 kbps)
+   - High (320 kbps)
+   - Lossless WAV (default)
+4. Trim Audio (optional):
+   - Start Time (mm:ss)
+   - End Time (mm:ss)
+
+🔍 YOUTUBE SEARCH FEATURE (IMPORTANT):
+- Add a search input field: “Search YouTube videos...”
+- Use YouTube Data API v3
+
+API Key:
+AIzaSyDICylgVpkOArR0hEjhU2ZNWQ_IsTDS7L4
+
+API Endpoint:
+https://www.googleapis.com/youtube/v3/search
+
+Request Parameters:
+- part=snippet
+- q={search_query}
+- type=video
+- maxResults=6
+- key=YOUR_API_KEY
+
+Example Request:
+https://www.googleapis.com/youtube/v3/search?part=snippet&q=lofi%20music&type=video&maxResults=6&key=YOUR_API_KEY
+
+📺 SEARCH RESULTS UI:
+- Display results in cards:
+   - Thumbnail
+   - Video Title
+   - Channel Name
+- Add “Select” button on each result
+
+👉 When user clicks a result:
+- Auto-fill the YouTube URL input
+- Scroll to converter section
+
+⚙️ CORE FUNCTIONALITY:
+- Extract video ID from URL
+- Fetch metadata (title, thumbnail)
+- Simulate conversion to WAV
+- Enable download button
+
+⚠️ IMPORTANT (LEGAL & TECH NOTE):
+- Do NOT directly download from YouTube on frontend
+- Simulate conversion OR connect backend:
+   - yt-dlp (recommended)
+   - Node.js / Python server
+   - RapidAPI alternatives
+
+📊 OUTPUT RESULTS:
+Display:
+- Video Title
+- Thumbnail
+- Duration (if available)
+- Selected audio quality
+
+🎧 DOWNLOAD SECTION:
+- “Download WAV” button
+- File size estimate
+- Status:
+   ⏳ Processing
+   ✅ Ready
+   ❌ Error
+
+💡 EXTRA FEATURES:
+- Recently searched videos (localStorage)
+- Waveform preview (simple bars)
+- “Convert Another” button
+- Copy video link button
+
+🔥 ADVANCED FEATURES:
+- Batch conversion
+- Format switch (MP3, WAV)
+- Dark mode toggle
+- Auto-suggestions while typing
+
+🔍 SEO OPTIMIZATION:
+- Keywords:
+   - youtube to wav converter
+   - youtube audio downloader
+   - convert youtube to wav
+   - youtube search and download
+
+- Pages:
+   /youtube-to-wav
+   /youtube-audio-downloader
+   /youtube-search-converter
+
+- FAQ schema:
+   - Can I search YouTube and download audio?
+   - Is this tool free?
+   - What audio quality is best?
+
+⚡ PERFORMANCE:
+- Debounce search input (300ms delay)
+- Cache API results
+- Lazy load thumbnails
+
+🔐 PRIVACY:
+- Do not store user data
+- API key used only client-side (or recommend proxy for production)
+
+💡 RESULT TONE:
+- Fast, clean, satisfying UX
+- Clear CTA
+
+Example Result:
+"Your audio is ready! Click below to download your WAV file."
+
+🧾 OUTPUT FORMAT:
+Provide a single complete HTML file containing:
+- HTML structure
+- CSS (inside <style> tag)
+- JavaScript (inside <script> tag)
+
+The file must:
+- Be fully functional without external dependencies
+- Include working YouTube search using API
+- Simulate conversion (no real download required)
+- Be responsive and lightweight
+- Ready to deploy

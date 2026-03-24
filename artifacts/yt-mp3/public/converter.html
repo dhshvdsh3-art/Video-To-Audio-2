@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YouTube to MP3 Converter</title>
+  <title>YouTube to Audio Converter</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -17,76 +17,73 @@
     }
 
     header {
-      padding: 18px 24px;
+      padding: 16px 24px;
       border-bottom: 1px solid #e0e0e0;
+      background: #fff;
       display: flex;
       align-items: center;
       gap: 10px;
-      background: #ffffff;
     }
 
     .logo {
-      width: 32px;
-      height: 32px;
+      width: 32px; height: 32px;
       background: #0d0d0d;
       border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: flex; align-items: center; justify-content: center;
     }
 
     .logo svg { width: 16px; height: 16px; color: #f7f7f7; }
 
-    header span {
-      font-weight: 700;
-      font-size: 16px;
-      letter-spacing: -0.3px;
-      color: #0d0d0d;
-    }
+    header span { font-weight: 700; font-size: 16px; }
 
     main {
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 60px 16px 40px;
-    }
-
-    .hero {
-      text-align: center;
-      max-width: 540px;
-      margin-bottom: 36px;
-    }
-
-    h1 {
-      font-size: clamp(24px, 5vw, 36px);
-      font-weight: 800;
-      letter-spacing: -0.5px;
-      margin-bottom: 10px;
-      color: #0d0d0d;
-    }
-
-    .subtitle {
-      font-size: 14px;
-      color: #666;
-      line-height: 1.5;
-    }
-
-    .input-row {
-      display: flex;
-      gap: 8px;
+      padding: 48px 16px 40px;
+      max-width: 680px;
+      margin: 0 auto;
       width: 100%;
-      max-width: 640px;
-      flex-wrap: wrap;
     }
+
+    h1 { font-size: clamp(22px, 5vw, 34px); font-weight: 800; letter-spacing: -0.5px; text-align: center; margin-bottom: 8px; }
+    .subtitle { font-size: 14px; color: #666; text-align: center; margin-bottom: 32px; }
+
+    .tabs {
+      display: flex;
+      width: 100%;
+      max-width: 440px;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 24px;
+      background: #fff;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: #888;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active { background: #0d0d0d; color: #fff; }
+
+    .tab-panel { display: none; width: 100%; }
+    .tab-panel.active { display: block; }
+
+    .input-row { display: flex; gap: 8px; flex-wrap: wrap; }
 
     .input-wrap {
-      flex: 1;
-      min-width: 220px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: #ffffff;
+      flex: 1; min-width: 220px;
+      display: flex; align-items: center; gap: 10px;
+      background: #fff;
       border: 1px solid #ddd;
       border-radius: 10px;
       padding: 0 14px;
@@ -94,168 +91,155 @@
     }
 
     .input-wrap:focus-within { border-color: #999; }
-
     .input-wrap svg { width: 16px; height: 16px; color: #aaa; flex-shrink: 0; }
 
     input[type="text"] {
-      flex: 1;
-      background: none;
-      border: none;
-      outline: none;
-      color: #0d0d0d;
-      font-size: 14px;
-      padding: 14px 0;
+      flex: 1; background: none; border: none; outline: none;
+      color: #0d0d0d; font-size: 14px; padding: 13px 0;
     }
 
     input[type="text"]::placeholder { color: #bbb; }
 
     .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 0 20px;
-      height: 48px;
-      border-radius: 10px;
-      border: none;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s, transform 0.1s;
-      white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 0 18px; height: 46px; border-radius: 10px; border: none;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      transition: background 0.15s, transform 0.1s; white-space: nowrap;
     }
 
     .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-
-    .btn-primary {
-      background: #0d0d0d;
-      color: #f7f7f7;
-    }
-
+    .btn-primary { background: #0d0d0d; color: #f7f7f7; }
     .btn-primary:hover:not(:disabled) { background: #333; }
-
+    .btn-outline { background: #fff; color: #0d0d0d; border: 1px solid #ddd; }
+    .btn-outline:hover:not(:disabled) { background: #f0f0f0; }
     .btn svg { width: 15px; height: 15px; }
 
     .spinner {
-      width: 15px;
-      height: 15px;
-      border: 2px solid transparent;
-      border-top-color: currentColor;
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-      flex-shrink: 0;
+      width: 15px; height: 15px;
+      border: 2px solid transparent; border-top-color: currentColor;
+      border-radius: 50%; animation: spin 0.7s linear infinite; flex-shrink: 0;
     }
 
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .card {
+    .search-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 500px) { .search-grid { grid-template-columns: 1fr; } }
+
+    .search-card {
+      display: flex; gap: 10px; text-align: left;
+      border: 1px solid #e0e0e0; border-radius: 12px; padding: 10px;
+      background: #fff; cursor: pointer; transition: border-color 0.15s;
+    }
+
+    .search-card:hover { border-color: #0d0d0d; }
+
+    .search-card img { width: 80px; height: 54px; object-fit: cover; border-radius: 6px; flex-shrink: 0; background: #eee; }
+
+    .search-card-body { min-width: 0; }
+    .search-card-title { font-size: 12px; font-weight: 600; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .search-card-channel { font-size: 11px; color: #888; margin-top: 4px; }
+
+    .video-card {
       width: 100%;
-      max-width: 640px;
       margin-top: 24px;
       border: 1px solid #e0e0e0;
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
-      background: #ffffff;
+      background: #fff;
       display: flex;
       flex-direction: column;
     }
 
-    @media (min-width: 520px) { .card { flex-direction: row; } }
+    @media (min-width: 480px) { .video-card { flex-direction: row; } }
 
-    .card-thumb {
+    .video-thumb {
+      width: 100%; aspect-ratio: 16/9; background: #f0f0f0; flex-shrink: 0; overflow: hidden;
+    }
+
+    @media (min-width: 480px) { .video-thumb { width: 180px; aspect-ratio: auto; } }
+
+    .video-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .video-body { padding: 18px; flex: 1; min-width: 0; }
+
+    .video-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #999; font-weight: 600; margin-bottom: 6px; }
+    .video-title { font-size: 15px; font-weight: 600; line-height: 1.4; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .video-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: #888; margin-bottom: 16px; }
+    .video-meta span { display: flex; align-items: center; gap: 4px; }
+    .video-meta svg { width: 13px; height: 13px; }
+
+    .quality-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+
+    .quality-option {
+      display: flex; align-items: center; gap: 10px;
+      border: 1px solid #e0e0e0; border-radius: 9px;
+      padding: 10px 12px; cursor: pointer; transition: border-color 0.15s;
+    }
+
+    .quality-option:has(input:checked) { border-color: #0d0d0d; background: rgba(0,0,0,0.02); }
+
+    .quality-option input { accent-color: #0d0d0d; }
+    .quality-name { font-size: 13px; font-weight: 600; }
+    .quality-sub { font-size: 11px; color: #888; }
+
+    .pipeline {
       width: 100%;
-      aspect-ratio: 16/9;
-      background: #f0f0f0;
-      flex-shrink: 0;
-      overflow: hidden;
+      max-width: 400px;
+      margin: 28px auto 0;
     }
 
-    @media (min-width: 520px) {
-      .card-thumb { width: 192px; aspect-ratio: auto; }
+    .pipeline-step {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 11px 14px; border-radius: 12px;
+      transition: all 0.3s;
     }
 
-    .card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pipeline-step.done    { background: #f0f0f0; }
+    .pipeline-step.active  { background: #0d0d0d; color: #fff; }
+    .pipeline-step.error   { background: #fff5f5; color: #dc2626; }
+    .pipeline-step.pending { opacity: 0.35; }
 
-    .card-thumb-placeholder {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #ccc;
-    }
+    .step-icon { margin-top: 1px; flex-shrink: 0; font-size: 15px; }
 
-    .card-thumb-placeholder svg { width: 36px; height: 36px; }
+    .step-text { }
+    .step-label { font-size: 13px; font-weight: 600; line-height: 1.3; }
+    .step-detail { font-size: 11px; opacity: 0.75; margin-top: 2px; }
 
-    .card-body {
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      flex: 1;
-      min-width: 0;
-    }
+    .pipeline-arrow { text-align: center; color: #ccc; font-size: 16px; margin: 3px 0; }
 
-    .card-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #999;
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-
-    .card-title {
-      font-size: 15px;
-      font-weight: 600;
-      line-height: 1.4;
-      color: #0d0d0d;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      margin-bottom: 10px;
-    }
-
-    .card-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      color: #999;
-      font-size: 13px;
-    }
-
-    .card-meta span {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .card-meta svg { width: 13px; height: 13px; }
+    .download-section { margin-top: 24px; text-align: center; }
+    .download-section p { font-size: 13px; color: #666; margin-bottom: 14px; }
+    .download-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 
     .error-box {
-      width: 100%;
-      max-width: 640px;
-      margin-top: 16px;
-      padding: 12px 16px;
-      border-radius: 10px;
-      border: 1px solid #fca5a5;
-      background: #fff5f5;
-      color: #dc2626;
-      font-size: 13px;
+      width: 100%; max-width: 440px; margin-top: 16px;
+      padding: 12px 16px; border-radius: 10px;
+      border: 1px solid #fca5a5; background: #fff5f5; color: #dc2626; font-size: 13px;
       display: none;
     }
 
-    footer {
-      text-align: center;
-      padding: 20px;
-      border-top: 1px solid #e0e0e0;
-      color: #aaa;
-      font-size: 12px;
-      background: #ffffff;
+    .recent-list { margin-top: 12px; width: 100%; }
+    .recent-label { font-size: 11px; font-weight: 600; color: #aaa; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+    .recent-item {
+      width: 100%; text-align: left; background: none; border: none;
+      font-size: 12px; color: #888; padding: 5px 8px; border-radius: 6px;
+      cursor: pointer; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      transition: background 0.1s;
     }
+    .recent-item:hover { background: #f0f0f0; color: #0d0d0d; }
 
-    #card { display: none; }
+    footer {
+      text-align: center; padding: 18px;
+      border-top: 1px solid #e0e0e0; background: #fff;
+      color: #bbb; font-size: 12px;
+    }
   </style>
 </head>
 <body>
@@ -266,186 +250,353 @@
       <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
     </svg>
   </div>
-  <span>YT to MP3</span>
+  <span>YT Converter</span>
 </header>
 
 <main>
-  <div class="hero">
-    <h1>YouTube to MP3 Converter</h1>
-    <p class="subtitle">Paste a YouTube link, fetch video info, and download as MP3.</p>
+  <h1>YouTube to Audio Converter</h1>
+  <p class="subtitle">Paste a URL or search YouTube, choose quality, and download.</p>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('url')">📎 Paste URL</button>
+    <button class="tab-btn" onclick="switchTab('search')">🔍 Search YouTube</button>
   </div>
 
-  <div class="input-row">
-    <div class="input-wrap">
-      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-      </svg>
-      <input id="urlInput" type="text" placeholder="https://www.youtube.com/watch?v=..." />
+  <!-- URL tab -->
+  <div class="tab-panel active" id="tab-url">
+    <div class="input-row">
+      <div class="input-wrap">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+        </svg>
+        <input id="urlInput" type="text" placeholder="https://www.youtube.com/watch?v=..." onkeydown="if(event.key==='Enter') fetchInfo()" />
+      </div>
+      <button class="btn btn-primary" id="fetchBtn" onclick="fetchInfo()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
+        Get Info
+      </button>
     </div>
-    <button class="btn btn-primary" id="fetchBtn" onclick="fetchInfo()">
-      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-        <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/>
-      </svg>
-      Get Info
-    </button>
+
+    <div id="recentList" class="recent-list" style="display:none">
+      <p class="recent-label">Recent</p>
+      <div id="recentItems"></div>
+    </div>
+  </div>
+
+  <!-- Search tab -->
+  <div class="tab-panel" id="tab-search">
+    <div class="input-wrap" style="margin-bottom:4px">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
+      <input id="searchInput" type="text" placeholder="Search YouTube videos..." oninput="scheduleSearch(this.value)" />
+      <div class="spinner" id="searchSpinner" style="display:none; color:#aaa"></div>
+    </div>
+    <p id="searchError" style="font-size:13px; color:#dc2626; margin-top:8px; display:none"></p>
+    <div class="search-grid" id="searchGrid"></div>
   </div>
 
   <div class="error-box" id="errorBox"></div>
 
-  <div class="card" id="card">
-    <div class="card-thumb" id="cardThumb">
-      <div class="card-thumb-placeholder" id="thumbPlaceholder">
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
-        </svg>
-      </div>
-      <img id="thumbImg" src="" alt="" style="display:none" />
+  <!-- Video card -->
+  <div class="video-card" id="videoCard" style="display:none">
+    <div class="video-thumb">
+      <img id="videoThumb" src="" alt="" />
     </div>
-
-    <div class="card-body">
-      <div>
-        <p class="card-label">Video Found</p>
-        <p class="card-title" id="cardTitle"></p>
-        <div class="card-meta">
-          <span id="cardDuration">
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-            </svg>
-            <span id="durationText"></span>
-          </span>
-          <span id="cardUploader" style="display:none">
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-            </svg>
-            <span id="uploaderText"></span>
-          </span>
-        </div>
+    <div class="video-body">
+      <p class="video-label">Video Found</p>
+      <p class="video-title" id="videoTitle"></p>
+      <div class="video-meta">
+        <span id="videoDuration">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span id="durationText"></span>
+        </span>
+        <span id="videoUploader" style="display:none">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          <span id="uploaderText"></span>
+        </span>
       </div>
 
-      <button class="btn btn-primary" id="downloadBtn" onclick="startDownload()" style="margin-top:18px; width:100%">
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-        </svg>
-        Download MP3
+      <p style="font-size:11px; font-weight:600; color:#999; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px;">Audio Quality</p>
+      <div class="quality-list">
+        <label class="quality-option"><input type="radio" name="quality" value="wav" checked /><div><p class="quality-name">Lossless WAV</p><p class="quality-sub">Best quality · uncompressed</p></div></label>
+        <label class="quality-option"><input type="radio" name="quality" value="mp3-320" /><div><p class="quality-name">High MP3</p><p class="quality-sub">320 kbps · great quality</p></div></label>
+        <label class="quality-option"><input type="radio" name="quality" value="mp3-128" /><div><p class="quality-name">Standard MP3</p><p class="quality-sub">128 kbps · smaller file</p></div></label>
+      </div>
+
+      <button class="btn btn-primary" id="convertBtn" onclick="startConvert()" style="width:100%">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        Convert & Download
+      </button>
+    </div>
+  </div>
+
+  <!-- Pipeline flow -->
+  <div class="pipeline" id="pipeline" style="display:none"></div>
+
+  <!-- Download ready -->
+  <div class="download-section" id="downloadSection" style="display:none">
+    <p>Your audio is ready! Click below to download.</p>
+    <div class="download-btns">
+      <button class="btn btn-primary" id="dlBtn" onclick="triggerDownload()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        Download
+      </button>
+      <button class="btn btn-outline" onclick="resetAll()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        Convert Another
       </button>
     </div>
   </div>
 </main>
 
-<footer>© 2026 YT to MP3 Converter</footer>
+<footer>© 2026 YT Converter · Fast, free, and private</footer>
 
 <script>
-  let currentUrl = '';
-  let currentTitle = '';
+const YT_KEY = 'AIzaSyDICylgVpkOArR0hEjhU2ZNWQ_IsTDS7L4';
+const RECENT_KEY = 'yt_recent_searches';
+let currentUrl = '';
+let currentTitle = '';
+let downloadToken = '';
+let downloadFilename = '';
+let searchTimer = null;
 
-  function formatDuration(seconds) {
-    const h = Math.floor(seconds / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    const s = Math.floor(seconds % 60);
-    if (h > 0) return h + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
-    return m + ':' + String(s).padStart(2,'0');
-  }
+// ── Tabs ──────────────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) =>
+    b.classList.toggle('active', (i === 0) === (tab === 'url'))
+  );
+  document.getElementById('tab-url').classList.toggle('active', tab === 'url');
+  document.getElementById('tab-search').classList.toggle('active', tab === 'search');
+  if (tab === 'search') document.getElementById('searchInput').focus();
+}
 
-  function showError(msg) {
-    const box = document.getElementById('errorBox');
-    box.textContent = msg;
-    box.style.display = 'block';
-  }
+// ── Recent searches ────────────────────────────────────────────────────────────
+function getRecent() {
+  try { return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); } catch { return []; }
+}
+function saveRecent(url) {
+  try {
+    const r = getRecent().filter(u => u !== url);
+    localStorage.setItem(RECENT_KEY, JSON.stringify([url, ...r].slice(0, 5)));
+  } catch {}
+}
+function renderRecent() {
+  const items = getRecent();
+  const container = document.getElementById('recentItems');
+  const list = document.getElementById('recentList');
+  if (!items.length) { list.style.display = 'none'; return; }
+  list.style.display = 'block';
+  container.innerHTML = items.map(u =>
+    `<button class="recent-item" onclick="selectRecent('${u.replace(/'/g,"\\'")}')">↩ ${u}</button>`
+  ).join('');
+}
+function selectRecent(url) {
+  document.getElementById('urlInput').value = url;
+  fetchInfo(url);
+}
 
-  function hideError() {
-    document.getElementById('errorBox').style.display = 'none';
-  }
+// ── Format duration ────────────────────────────────────────────────────────────
+function fmtDur(s) {
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = Math.floor(s % 60);
+  if (h > 0) return h + ':' + String(m).padStart(2,'0') + ':' + String(ss).padStart(2,'0');
+  return m + ':' + String(ss).padStart(2,'0');
+}
 
-  async function fetchInfo() {
-    const input = document.getElementById('urlInput');
-    const url = input.value.trim();
-    if (!url) return;
+// ── Error display ──────────────────────────────────────────────────────────────
+function showError(msg) {
+  const b = document.getElementById('errorBox');
+  b.textContent = msg; b.style.display = 'block';
+}
+function hideError() { document.getElementById('errorBox').style.display = 'none'; }
 
-    hideError();
-    document.getElementById('card').style.display = 'none';
+// ── Fetch video info ───────────────────────────────────────────────────────────
+async function fetchInfo(overrideUrl) {
+  const url = overrideUrl || document.getElementById('urlInput').value.trim();
+  if (!url) return;
+  hideError();
+  document.getElementById('videoCard').style.display = 'none';
+  document.getElementById('pipeline').style.display = 'none';
+  document.getElementById('downloadSection').style.display = 'none';
 
-    const btn = document.getElementById('fetchBtn');
-    btn.disabled = true;
-    btn.innerHTML = '<div class="spinner"></div> Fetching...';
+  const btn = document.getElementById('fetchBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Fetching...';
 
-    try {
-      const res = await fetch('/api/convert/info', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url })
-      });
+  try {
+    const res = await fetch('/api/convert/info', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ url })
+    });
+    const data = await res.json();
+    if (!res.ok) { showError(data.error || 'Failed to fetch video info.'); return; }
 
-      const data = await res.json();
+    currentUrl = url;
+    currentTitle = data.title;
+    saveRecent(url);
+    renderRecent();
 
-      if (!res.ok) {
-        showError(data.error || 'Failed to fetch video info.');
-        return;
-      }
+    document.getElementById('videoTitle').textContent = data.title;
+    document.getElementById('durationText').textContent = fmtDur(data.duration);
 
-      currentUrl = url;
-      currentTitle = data.title;
-
-      document.getElementById('cardTitle').textContent = data.title;
-      document.getElementById('durationText').textContent = formatDuration(data.duration);
-
-      if (data.uploader) {
-        document.getElementById('uploaderText').textContent = data.uploader;
-        document.getElementById('cardUploader').style.display = 'flex';
-      } else {
-        document.getElementById('cardUploader').style.display = 'none';
-      }
-
-      const img = document.getElementById('thumbImg');
-      const placeholder = document.getElementById('thumbPlaceholder');
-      if (data.thumbnail) {
-        img.src = data.thumbnail;
-        img.style.display = 'block';
-        placeholder.style.display = 'none';
-      } else {
-        img.style.display = 'none';
-        placeholder.style.display = 'flex';
-      }
-
-      document.getElementById('card').style.display = 'flex';
-    } catch (err) {
-      showError('Network error. Please try again.');
-    } finally {
-      btn.disabled = false;
-      btn.innerHTML = `
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/>
-        </svg>
-        Get Info`;
+    if (data.uploader) {
+      document.getElementById('uploaderText').textContent = data.uploader;
+      document.getElementById('videoUploader').style.display = 'flex';
+    } else {
+      document.getElementById('videoUploader').style.display = 'none';
     }
+
+    const img = document.getElementById('videoThumb');
+    img.src = data.thumbnail || '';
+    img.style.display = data.thumbnail ? 'block' : 'none';
+
+    document.getElementById('videoCard').style.display = 'flex';
+  } catch {
+    showError('Network error. Please try again.');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>Get Info';
   }
+}
 
-  function startDownload() {
-    if (!currentUrl) return;
-    const btn = document.getElementById('downloadBtn');
-    btn.disabled = true;
-    btn.innerHTML = '<div class="spinner"></div> Starting...';
+// ── YouTube Search ─────────────────────────────────────────────────────────────
+function scheduleSearch(q) {
+  clearTimeout(searchTimer);
+  if (!q.trim()) { document.getElementById('searchGrid').innerHTML = ''; return; }
+  searchTimer = setTimeout(() => doSearch(q), 400);
+}
 
-    const safeTitle = currentTitle.replace(/[^a-z0-9\s\-]/gi, '').trim() || 'audio';
-    const a = document.createElement('a');
-    a.href = '/api/convert/download?url=' + encodeURIComponent(currentUrl);
-    a.download = safeTitle + '.mp3';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+async function doSearch(q) {
+  const spinner = document.getElementById('searchSpinner');
+  const errEl = document.getElementById('searchError');
+  spinner.style.display = 'block';
+  errEl.style.display = 'none';
 
-    setTimeout(() => {
-      btn.disabled = false;
-      btn.innerHTML = `
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-        </svg>
-        Download MP3`;
-    }, 3000);
+  try {
+    const params = new URLSearchParams({ part:'snippet', q, type:'video', maxResults:'6', key: YT_KEY });
+    const res = await fetch(`https://www.googleapis.com/youtube/v3/search?${params}`);
+    if (!res.ok) throw new Error('Search failed');
+    const data = await res.json();
+    const grid = document.getElementById('searchGrid');
+    grid.innerHTML = (data.items || []).map(item => `
+      <button class="search-card" onclick="selectSearchResult('${item.id.videoId}', \`${item.snippet.title.replace(/`/g,'').replace(/'/g,"\\'")} \`)">
+        <img src="${item.snippet.thumbnails.medium?.url || item.snippet.thumbnails.default?.url}" alt="" loading="lazy" />
+        <div class="search-card-body">
+          <p class="search-card-title">${item.snippet.title}</p>
+          <p class="search-card-channel">${item.snippet.channelTitle}</p>
+        </div>
+      </button>
+    `).join('');
+  } catch {
+    errEl.textContent = 'Search unavailable. Please paste a URL instead.';
+    errEl.style.display = 'block';
+  } finally {
+    spinner.style.display = 'none';
   }
+}
 
-  document.getElementById('urlInput').addEventListener('keydown', e => {
-    if (e.key === 'Enter') fetchInfo();
-  });
+function selectSearchResult(videoId, title) {
+  const url = `https://www.youtube.com/watch?v=${videoId}`;
+  document.getElementById('urlInput').value = url;
+  switchTab('url');
+  fetchInfo(url);
+}
+
+// ── Pipeline ──────────────────────────────────────────────────────────────────
+const STEPS = [
+  { label: 'User URL received',       detail: 'Validating YouTube link' },
+  { label: 'Backend API',             detail: 'Connecting to conversion service' },
+  { label: 'yt-dlp',                  detail: 'Extracting audio stream' },
+  { label: 'FFmpeg',                  detail: 'Converting to WAV / MP3' },
+  { label: 'Temporary file created',  detail: 'Writing output file' },
+  { label: 'Download link generated', detail: 'Ready to download' },
+];
+
+function renderPipeline(activeIdx, errorIdx = -1) {
+  const el = document.getElementById('pipeline');
+  el.innerHTML = STEPS.map((s, i) => {
+    const status = errorIdx === i ? 'error' : i < activeIdx ? 'done' : i === activeIdx ? 'active' : 'pending';
+    const icon = status === 'done' ? '✅' : status === 'active' ? '<span class="spinner" style="display:inline-block;border-top-color:currentColor"></span>' : status === 'error' ? '❌' : '○';
+    const arrow = i < STEPS.length - 1 ? `<div class="pipeline-arrow">↓</div>` : '';
+    return `
+      <div class="pipeline-step ${status}">
+        <div class="step-icon">${icon}</div>
+        <div class="step-text">
+          <p class="step-label">${s.label}</p>
+          ${status !== 'pending' ? `<p class="step-detail">${s.detail}</p>` : ''}
+        </div>
+      </div>${arrow}`;
+  }).join('');
+}
+
+// ── Convert ───────────────────────────────────────────────────────────────────
+let stepTimer = null;
+
+async function startConvert() {
+  if (!currentUrl) return;
+  const quality = document.querySelector('input[name="quality"]:checked')?.value || 'wav';
+
+  document.getElementById('videoCard').style.display = 'none';
+  document.getElementById('downloadSection').style.display = 'none';
+  hideError();
+
+  const pipeline = document.getElementById('pipeline');
+  pipeline.style.display = 'block';
+
+  let step = 0;
+  renderPipeline(step);
+
+  stepTimer = setInterval(() => {
+    if (step < 4) { step++; renderPipeline(step); }
+  }, 1600);
+
+  try {
+    const res = await fetch('/api/convert/prepare', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ url: currentUrl, quality, title: currentTitle })
+    });
+    clearInterval(stepTimer);
+    if (!res.ok) {
+      const err = await res.json();
+      renderPipeline(step, step);
+      showError(err.error || 'Conversion failed. Please try again.');
+      return;
+    }
+    const data = await res.json();
+    downloadToken = data.token;
+    downloadFilename = data.filename;
+
+    renderPipeline(STEPS.length);
+    document.getElementById('dlBtn').textContent = '';
+    const ext = quality === 'wav' ? 'WAV' : 'MP3';
+    document.getElementById('dlBtn').innerHTML = `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>Download ${ext}`;
+    document.getElementById('downloadSection').style.display = 'block';
+  } catch {
+    clearInterval(stepTimer);
+    renderPipeline(step, step);
+    showError('Network error during conversion. Please try again.');
+  }
+}
+
+function triggerDownload() {
+  if (!downloadToken) return;
+  const a = document.createElement('a');
+  a.href = `/api/convert/file/${downloadToken}`;
+  a.download = downloadFilename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+function resetAll() {
+  clearInterval(stepTimer);
+  currentUrl = ''; currentTitle = ''; downloadToken = ''; downloadFilename = '';
+  document.getElementById('urlInput').value = '';
+  document.getElementById('videoCard').style.display = 'none';
+  document.getElementById('pipeline').style.display = 'none';
+  document.getElementById('downloadSection').style.display = 'none';
+  hideError();
+  renderRecent();
+}
+
+// Init
+renderRecent();
 </script>
 
 </body>
